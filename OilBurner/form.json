@@ -113,6 +113,11 @@
         },
         {
             "type": "CheckBox",
+            "name": "UseCircuit2",
+            "caption": "Second heating circuit is installed"
+        },
+        {
+            "type": "CheckBox",
             "name": "ConfigureArchive",
             "caption": "Set up the archive for the numeric values"
         }

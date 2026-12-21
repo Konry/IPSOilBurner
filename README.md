@@ -18,6 +18,7 @@ vcontrold has no login. Allow the port only for the Symcon host (firewall of the
 2. Create an instance of **Oil Burner**.
 3. Enter host and port of vcontrold (default port 3002).
 4. For the oil estimate enter the fuel flow of your burner (see below).
+5. Tick **Second heating circuit is installed** only if you have one. By default circuit 2 is off: it is not read, its variables do not exist and it does not appear in the schedules. Switching it off later removes its variables again.
 
 ## Variables
 
@@ -26,8 +27,8 @@ vcontrold has no login. Allow the port only for the Symcon host (firewall of the
 | Burner | burner hours stage 1 and 2, burner starts, burner power (%), burner active |
 | Temperatures | outdoor (and damped), boiler (actual, setpoint), exhaust, hot water (actual, setpoint), flow circuit 1 (actual, setpoint), return |
 | Pumps | heating pump circuit 1 (%), internal pump, hot water charge pump, circulation pump, diverter valve |
-| Modes | operating mode, economy mode, party mode (circuit 1; circuit 2 in the slow group), collective fault |
-| Settings (read) | room setpoint normal and reduced, party setpoint, heating curve slope and level (both circuits) |
+| Modes | operating mode, economy mode, party mode (circuit 1; circuit 2 in the slow group, only if switched on), collective fault |
+| Settings (read) | room setpoint normal and reduced, party setpoint, heating curve slope and level (circuit 2 only if switched on) |
 | Text | `ErrorHistory` (JSON), `LastError`, `Schedules` (JSON), `Schedules (table)` (HTML box, one row per day), `Schedules (text)` (plain text) |
 | Estimate | `OilEstimate` (litres, counter) |
 | Info | `LastRead` (time of the last successful read) |
@@ -38,7 +39,7 @@ vcontrold has no login. Allow the port only for the Symcon host (firewall of the
 [{"time": "2026-06-02T13:56:32+0100", "code": "0F", "text": "...", "index": 0}]
 ```
 
-`Schedules` is a JSON object with the circuits `heating1`, `heating2`, `dhw`, `circulation`, each with the days `Mon` to `Sun` and a list of switching times:
+`Schedules` is a JSON object with the circuits `heating1`, `heating2` (only if circuit 2 is switched on), `dhw`, `circulation`, each with the days `Mon` to `Sun` and a list of switching times:
 
 ```json
 {"circulation": {"Mon": [{"on": "06:50", "off": "08:00"}, {"on": "17:30", "off": "22:00"}]}}

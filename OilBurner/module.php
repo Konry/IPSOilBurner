@@ -49,6 +49,7 @@ class OilBurner extends IPSModule
         $this->RegisterPropertyFloat('FlowStage1', 0.0);
         $this->RegisterPropertyFloat('FlowStage2', 0.0);
         $this->RegisterPropertyBoolean('Stage2InStage1', false);
+        $this->RegisterPropertyBoolean('UseCircuit2', false);
         $this->RegisterPropertyBoolean('ConfigureArchive', true);
 
         $this->RegisterAttributeString('EstimatorState', '');
@@ -72,8 +73,12 @@ class OilBurner extends IPSModule
     {
         parent::ApplyChanges();
 
-        foreach ($this->Definitions() as $d) {
-            $this->RegisterTyped($d['ident'], $d['caption'], $d['type'], $d['profile'], $d['pos']);
+        foreach ($this->Definitions('', true) as $d) {
+            if ($d['active']) {
+                $this->RegisterTyped($d['ident'], $d['caption'], $d['type'], $d['profile'], $d['pos']);
+            } else {
+                $this->UnregisterVariable($d['ident']); // circuit 2 switched off: no variable left behind
+            }
         }
         $this->RegisterVariableFloat('OilEstimate', 'Oil consumption (estimated, total)', 'OilBurner.Liters', 120);
         $this->RegisterVariableString('ErrorHistory', 'Error history (JSON)', '', 300);
@@ -258,7 +263,7 @@ class OilBurner extends IPSModule
     private function RunSchedules(OilBurnerVcontrolClient $client): void
     {
         $commands = [];
-        foreach (self::CIRCUITS as $circuit) {
+        foreach ($this->ActiveCircuits() as $circuit) {
             foreach (self::DAYS as $day) {
                 $commands[] = 'getTimer' . $circuit . $day;
             }
@@ -267,7 +272,7 @@ class OilBurner extends IPSModule
         $this->AssertAnswering($replies);
 
         $schedules = [];
-        foreach (self::CIRCUITS as $name => $circuit) {
+        foreach ($this->ActiveCircuits() as $name => $circuit) {
             foreach (self::DAYS as $dayName => $day) {
                 $reply = $replies['getTimer' . $circuit . $day] ?? null;
                 if ($reply === null || !$reply['ok']) {
@@ -415,9 +420,12 @@ class OilBurner extends IPSModule
     /**
      * ident, caption, type, profile, vcontrold command, task, deadband, position, archive.
      * Burner values come first so a cut-off by the time budget never loses the oil data.
+     * Circuit 2 rows (ident ends with "M2") are only returned when circuit 2 is switched on,
+     * unless $all is set; then every row comes back with its "active" flag.
      */
-    private function Definitions(string $task = ''): array
+    private function Definitions(string $task = '', bool $all = false): array
     {
+        $circuit2 = $this->ReadPropertyBoolean('UseCircuit2');
         $rows = [
             ['BurnerHours1', 'Burner hours stage 1', 'float', 'OilBurner.Hours', 'getBrennerStunden1', self::TASK_FAST, 'hours', 10, self::AGGREGATION_COUNTER],
             ['BurnerHours2', 'Burner hours stage 2', 'float', 'OilBurner.Hours', 'getBrennerStunden2', self::TASK_FAST, 'hours', 20, self::AGGREGATION_COUNTER],
@@ -464,12 +472,27 @@ class OilBurner extends IPSModule
             if ($task !== '' && $row[5] !== $task) {
                 continue;
             }
+            $active = $circuit2 || substr($row[0], -2) !== 'M2';
+            if (!$active && !$all) {
+                continue;
+            }
             $result[] = [
                 'ident' => $row[0], 'caption' => $row[1], 'type' => $row[2], 'profile' => $row[3],
                 'cmd' => $row[4], 'task' => $row[5], 'db' => $row[6], 'pos' => $row[7], 'archive' => $row[8],
+                'active' => $active,
             ];
         }
         return $result;
+    }
+
+    /** Circuits to read the schedules of; heating circuit 2 only when it is switched on. */
+    private function ActiveCircuits(): array
+    {
+        $circuits = self::CIRCUITS;
+        if (!$this->ReadPropertyBoolean('UseCircuit2')) {
+            unset($circuits['heating2']);
+        }
+        return $circuits;
     }
 
     /** @return string[] */
