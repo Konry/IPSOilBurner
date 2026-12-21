@@ -28,7 +28,7 @@ vcontrold has no login. Allow the port only for the Symcon host (firewall of the
 | Pumps | heating pump circuit 1 (%), internal pump, hot water charge pump, circulation pump, diverter valve |
 | Modes | operating mode, economy mode, party mode (circuit 1; circuit 2 in the slow group), collective fault |
 | Settings (read) | room setpoint normal and reduced, party setpoint, heating curve slope and level (both circuits) |
-| Text (JSON) | `ErrorHistory`, `LastError`, `Schedules` |
+| Text | `ErrorHistory` (JSON), `LastError`, `Schedules` (JSON), `Schedules (table)` (HTML box, one row per day), `Schedules (text)` (plain text) |
 | Estimate | `OilEstimate` (litres, counter) |
 | Info | `LastRead` (time of the last successful read) |
 

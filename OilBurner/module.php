@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/VcontrolClient.php';
 require_once __DIR__ . '/../libs/ValueParser.php';
 require_once __DIR__ . '/../libs/OilEstimator.php';
+require_once __DIR__ . '/../libs/ScheduleFormatter.php';
 
 /**
  * Reads a Viessmann oil boiler through vcontrold (Optolink) and publishes the values.
@@ -78,6 +79,8 @@ class OilBurner extends IPSModule
         $this->RegisterVariableString('ErrorHistory', 'Error history (JSON)', '', 300);
         $this->RegisterVariableString('LastError', 'Last error', '', 310);
         $this->RegisterVariableString('Schedules', 'Schedules (JSON)', '', 320);
+        $this->RegisterVariableString('SchedulesHtml', 'Schedules (table)', '~HTMLBox', 321);
+        $this->RegisterVariableString('SchedulesText', 'Schedules (text)', '', 322);
         $this->RegisterVariableInteger('LastRead', 'Last successful read', '~UnixTimestamp', 400);
 
         if (IPS_GetKernelRunlevel() != KR_READY) {
@@ -275,6 +278,8 @@ class OilBurner extends IPSModule
             }
         }
         $changed = $this->Publish('Schedules', json_encode($schedules, JSON_UNESCAPED_SLASHES), 0.0);
+        $this->Publish('SchedulesHtml', OilBurnerScheduleFormatter::Html($schedules), 0.0);
+        $this->Publish('SchedulesText', OilBurnerScheduleFormatter::Text($schedules), 0.0);
         $this->SendDebug('Schedules', $changed ? 'Schedules changed' : 'Schedules unchanged', 0);
     }
 
