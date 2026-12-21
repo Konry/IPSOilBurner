@@ -71,6 +71,14 @@ Enter the fuel flow in l/h for each stage. A first value is nozzle size or burne
 
 The estimate starts at 0 when the module first reads the counters. A counter that goes backwards, or grows faster than time allows, restarts the baseline and adds nothing.
 
+## Planned: writing (not implemented)
+
+Writing to the heating is not part of this module yet. If it is added, these rules are fixed in advance and will be enforced in the code that builds the command, not only in the form:
+
+- A room temperature setpoint (normal, reduced, party) is accepted only from **15 to 25 degrees C**, both limits included. Anything outside is rejected with an error and no command is sent. Values are never silently clamped to the limit.
+- Hot water setpoint stays read-only.
+- Every write needs an explicit opt-in on the instance, is logged, and is covered by tests against a fake vcontrold before it is released.
+
 ## Status
 
 | Code | Meaning |
