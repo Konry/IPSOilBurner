@@ -1,0 +1,13 @@
+{
+    "id": "{E2211333-5B67-424C-9438-759CD3C32714}",
+    "name": "OilBurner",
+    "type": 3,
+    "vendor": "JP",
+    "aliases": [
+        "Oil Burner"
+    ],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "OBR"
+}

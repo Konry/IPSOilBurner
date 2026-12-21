@@ -1,0 +1,153 @@
+{
+    "elements": [
+        {
+            "type": "ExpansionPanel",
+            "caption": "vcontrold",
+            "expanded": true,
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "Host",
+                    "caption": "Host"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "Port",
+                    "caption": "Port",
+                    "minimum": 1,
+                    "maximum": 65535
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Reading interval",
+            "items": [
+                {
+                    "type": "NumberSpinner",
+                    "name": "FastSeconds",
+                    "caption": "Temperatures, burner and pumps",
+                    "minimum": 5,
+                    "suffix": " s"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "SlowMinutes",
+                    "caption": "Error history and settings",
+                    "minimum": 5,
+                    "suffix": " min"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "ScheduleMinutes",
+                    "caption": "Schedules",
+                    "minimum": 5,
+                    "suffix": " min"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Minimum change before a value is written",
+            "items": [
+                {
+                    "type": "NumberSpinner",
+                    "name": "TemperatureDeadband",
+                    "caption": "Temperatures",
+                    "digits": 2,
+                    "minimum": 0,
+                    "suffix": " K"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "PowerDeadband",
+                    "caption": "Burner power and pump speed",
+                    "digits": 1,
+                    "minimum": 0,
+                    "suffix": " %"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "HoursDeadband",
+                    "caption": "Burner hours",
+                    "digits": 3,
+                    "minimum": 0,
+                    "suffix": " h"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "OilDeadband",
+                    "caption": "Estimated oil consumption",
+                    "digits": 2,
+                    "minimum": 0,
+                    "suffix": " l"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Oil consumption estimate",
+            "items": [
+                {
+                    "type": "NumberSpinner",
+                    "name": "FlowStage1",
+                    "caption": "Fuel flow in stage 1",
+                    "digits": 2,
+                    "minimum": 0,
+                    "suffix": " l/h"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "FlowStage2",
+                    "caption": "Fuel flow in stage 2 (total)",
+                    "digits": 2,
+                    "minimum": 0,
+                    "suffix": " l/h"
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "Stage2InStage1",
+                    "caption": "Stage 1 hours also count while stage 2 runs"
+                }
+            ]
+        },
+        {
+            "type": "CheckBox",
+            "name": "ConfigureArchive",
+            "caption": "Set up the archive for the numeric values"
+        }
+    ],
+    "actions": [
+        {
+            "type": "Label",
+            "caption": "Read only: this module only sends get commands and never changes the heating."
+        },
+        {
+            "type": "Button",
+            "caption": "Read now",
+            "onClick": "OBR_Poll($id);"
+        }
+    ],
+    "status": [
+        {
+            "code": 102,
+            "icon": "active",
+            "caption": "Connected, values are being read"
+        },
+        {
+            "code": 104,
+            "icon": "inactive",
+            "caption": "Not configured"
+        },
+        {
+            "code": 201,
+            "icon": "error",
+            "caption": "vcontrold is not reachable"
+        },
+        {
+            "code": 202,
+            "icon": "error",
+            "caption": "vcontrold is reachable, but the heating does not answer"
+        }
+    ]
+}
