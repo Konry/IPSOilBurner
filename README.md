@@ -10,7 +10,7 @@ Reads a Viessmann oil boiler through [vcontrold](https://github.com/openv/vcontr
 - vcontrold (0.98.x) running on a host that has the adapter, with a device definition that fits your controller.
 - IP-Symcon 6.0 or newer, able to reach the vcontrold TCP port.
 
-vcontrold has no login. Allow the port only for the Symcon host (firewall of the vcontrold host). Anyone who can reach the port can also change the heating through vcontrold.
+vcontrold has no login. Allow the port only for the Symcon host (firewall of the vcontrold host). Anyone who can reach the port can also change the heating through vcontrold, for example with its `raw` command or any `set...` command. The folder [`pi/vcontrold-guard`](pi/vcontrold-guard/README.md) has a small guard for the Pi that lets only `get` commands through and removes the set commands from vcontrold. Using it is recommended.
 
 ## Setup
 
