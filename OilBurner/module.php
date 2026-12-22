@@ -54,6 +54,7 @@ class OilBurner extends IPSModule
 
         $this->RegisterAttributeString('EstimatorState', '');
         $this->RegisterAttributeFloat('OilAccumulated', 0.0);
+        $this->RegisterAttributeString('OilPeriods', '');
         $this->RegisterAttributeString('PendingTask', '');
         $this->RegisterAttributeInteger('LastSlowRun', 0);
         $this->RegisterAttributeInteger('LastScheduleRun', 0);
@@ -81,6 +82,9 @@ class OilBurner extends IPSModule
             }
         }
         $this->RegisterVariableFloat('OilEstimate', 'Oil consumption (estimated, total)', 'OilBurner.Liters', 120);
+        $this->RegisterVariableFloat('OilToday', 'Oil consumption today (estimated)', 'OilBurner.Liters', 121);
+        $this->RegisterVariableFloat('OilWeek', 'Oil consumption this week (estimated)', 'OilBurner.Liters', 122);
+        $this->RegisterVariableFloat('OilMonth', 'Oil consumption this month (estimated)', 'OilBurner.Liters', 123);
         $this->RegisterVariableString('ErrorHistory', 'Error history (JSON)', '', 300);
         $this->RegisterVariableString('LastError', 'Last error', '', 310);
         $this->RegisterVariableString('Schedules', 'Schedules (JSON)', '', 320);
@@ -330,6 +334,66 @@ class OilBurner extends IPSModule
         $total = $this->ReadAttributeFloat('OilAccumulated') + $step['litres'];
         $this->WriteAttributeFloat('OilAccumulated', $total);
         $this->Publish('OilEstimate', round($total, 3), max(0.0, $this->ReadPropertyFloat('OilDeadband')));
+        $this->UpdatePeriods($total, time());
+    }
+
+    /**
+     * Consumption since the start of the day, the week (Monday) and the month, taken from the
+     * running total. A period starts again with 0 when its date changes. The very first time the
+     * start values are read from the archive, so the values are right from the beginning.
+     */
+    private function UpdatePeriods(float $total, int $now): void
+    {
+        $keys = ['day' => date('Y-m-d', $now), 'week' => date('o-\WW', $now), 'month' => date('Y-m', $now)];
+        $starts = [
+            'day' => (int) strtotime('today 00:00', $now),
+            'week' => (int) strtotime('monday this week 00:00', $now),
+            'month' => (int) strtotime('first day of this month 00:00', $now),
+        ];
+        $idents = ['day' => 'OilToday', 'week' => 'OilWeek', 'month' => 'OilMonth'];
+
+        $state = json_decode($this->ReadAttributeString('OilPeriods'), true);
+        if (!is_array($state)) {
+            $state = [];
+        }
+        $deadband = max(0.0, $this->ReadPropertyFloat('OilDeadband'));
+        foreach ($idents as $period => $ident) {
+            $forced = false;
+            if (!isset($state[$period]['key']) || $state[$period]['key'] !== $keys[$period]) {
+                $first = !isset($state[$period]['key']);
+                $state[$period] = ['key' => $keys[$period], 'base' => $first ? $this->ArchivedTotalBefore($starts[$period], $total) : $total];
+                $forced = true;
+            }
+            $litres = round(max(0.0, $total - (float) $state[$period]['base']), 3);
+            if ($forced) {
+                $this->SetValue($ident, $litres);
+            } else {
+                $this->Publish($ident, $litres, $deadband);
+            }
+        }
+        $this->WriteAttributeString('OilPeriods', json_encode($state));
+    }
+
+    /**
+     * The estimate as the archive knew it just before $timestamp. Without logging there is no
+     * history, so the period starts now ($fallback). With logging but no older value the estimate
+     * had not started yet, so it was 0.
+     */
+    private function ArchivedTotalBefore(int $timestamp, float $fallback): float
+    {
+        $archives = IPS_GetInstanceListByModuleID(self::ARCHIVE_MODULE_ID);
+        if (count($archives) === 0) {
+            return $fallback;
+        }
+        $id = $this->GetIDForIdent('OilEstimate');
+        if (!AC_GetLoggingStatus($archives[0], $id)) {
+            return $fallback;
+        }
+        $values = AC_GetLoggedValues($archives[0], $id, 0, $timestamp - 1, 1);
+        if (!is_array($values) || count($values) === 0) {
+            return 0.0;
+        }
+        return min((float) $values[0]['Value'], $fallback);
     }
 
     // ------------------------------------------------------------ publishing

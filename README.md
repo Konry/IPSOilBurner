@@ -30,7 +30,7 @@ vcontrold has no login. Allow the port only for the Symcon host (firewall of the
 | Modes | operating mode, economy mode, party mode (circuit 1; circuit 2 in the slow group, only if switched on), collective fault |
 | Settings (read) | room setpoint normal and reduced, party setpoint, heating curve slope and level (circuit 2 only if switched on) |
 | Text | `ErrorHistory` (JSON), `LastError`, `Schedules` (JSON), `Schedules (table)` (HTML box, one row per day), `Schedules (text)` (plain text) |
-| Estimate | `OilEstimate` (litres, counter) |
+| Estimate | `OilEstimate` (litres, counter), `OilToday`, `OilWeek`, `OilMonth` (litres since the start of the day, the week or the month) |
 | Info | `LastRead` (time of the last successful read) |
 
 `ErrorHistory` is a JSON list, newest first:
@@ -68,6 +68,8 @@ litres = hours in stage 1 only * flow stage 1 + hours in stage 2 * flow stage 2
 ```
 
 Enter the fuel flow in l/h for each stage. A first value is nozzle size or burner output divided by about 10 kWh per litre. If the stage 1 counter of your controller keeps running while stage 2 is on, switch on **Stage 1 hours also count while stage 2 runs**. Compare the estimate with a real tank level for a few weeks and correct the flows.
+
+`OilEstimate` only ever counts up and is logged with counter aggregation, so an archive chart can show it per hour, day, week, month or year. `OilToday`, `OilWeek` (from Monday) and `OilMonth` start again with 0 when the period changes and are not logged. The first time, their start values are taken from the archive history of `OilEstimate`, so they are right at once (without archive logging they start counting from the first read). All of them are estimates until the flows are checked against a real tank level.
 
 The estimate starts at 0 when the module first reads the counters. A counter that goes backwards, or grows faster than time allows, restarts the baseline and adds nothing.
 
